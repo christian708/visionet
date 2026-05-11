@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SentiSense — AI Sentiment Analyzer</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+      color: #fff;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .header .icon {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header p {
+      color: rgba(255,255,255,0.55);
+      font-size: 0.95rem;
+      margin-top: 0.4rem;
+    }
+
+    /* ── Textarea ── */
+    .input-group {
+      position: relative;
+      margin-bottom: 1.2rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      background: rgba(255,255,255,0.07);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1rem;
+      padding: 1rem 1rem 2.5rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.25s;
+      font-family: inherit;
+    }
+    textarea::placeholder { color: rgba(255,255,255,0.35); }
+    textarea:focus { border-color: #a78bfa; }
+
+    .char-count {
+      position: absolute;
+      bottom: 0.6rem;
+      right: 1rem;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.35);
+    }
+
+    /* ── Button ── */
+    button {
+      width: 100%;
+      padding: 0.9rem;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    button:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Result Box ── */
+    .result-box {
+      margin-top: 1.5rem;
+      border-radius: 16px;
+      padding: 1.4rem 1.2rem;
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-box.positive {
+      background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(5,150,105,0.1));
+      border: 1.5px solid rgba(16,185,129,0.4);
+    }
+    .result-box.negative {
+      background: linear-gradient(135deg, rgba(239,68,68,0.18), rgba(185,28,28,0.1));
+      border: 1.5px solid rgba(239,68,68,0.4);
+    }
+    .result-box.neutral {
+      background: linear-gradient(135deg, rgba(148,163,184,0.18), rgba(100,116,139,0.1));
+      border: 1.5px solid rgba(148,163,184,0.4);
+    }
+
+    .result-label {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+    .result-label .emoji { font-size: 2rem; }
+
+    .result-score {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 0.8rem;
+    }
+
+    /* Confidence bar */
+    .bar-track {
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.6s ease;
+    }
+    .positive .bar-fill { background: linear-gradient(90deg, #10b981, #34d399); }
+    .negative .bar-fill { background: linear-gradient(90deg, #ef4444, #f87171); }
+    .neutral  .bar-fill { background: linear-gradient(90deg, #94a3b8, #cbd5e1); }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.45);
+      margin-top: 0.35rem;
+    }
+
+    /* ── Error ── */
+    .error-box {
+      margin-top: 1.2rem;
+      background: rgba(239,68,68,0.12);
+      border: 1.5px solid rgba(239,68,68,0.35);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      color: #fca5a5;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    /* ── Examples ── */
+    .examples {
+      margin-top: 1.4rem;
+    }
+    .examples p {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .chip {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 99px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.7);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .chip:hover { background: rgba(167,139,250,0.2); border-color: #a78bfa; color: #fff; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <span class="icon">🧠</span>
+    <h1>SentiSense</h1>
+    <p>AI-powered sentiment analysis using DistilBERT</p>
+  </div>
+
+  <div class="input-group">
+    <textarea
+      id="textInput"
+      placeholder="Type or paste any text here — a review, tweet, sentence…"
+      maxlength="512"
+      oninput="updateCount()"
+    ></textarea>
+    <span class="char-count"><span id="charCount">0</span> / 512</span>
+  </div>
+
+  <button id="analyzeBtn" onclick="analyze()">
+    <div class="spinner" id="spinner"></div>
+    <span id="btnText">✨ Analyze Sentiment</span>
+  </button>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="result-box" id="resultBox">
+    <div class="result-label">
+      <span class="emoji" id="resultEmoji"></span>
+      <span id="resultLabel"></span>
+    </div>
+    <div class="result-score" id="resultScore"></div>
+    <div class="bar-track">
+      <div class="bar-fill" id="barFill" style="width: 0%"></div>
+    </div>
+    <div class="bar-label">
+      <span>Confidence</span>
+      <span id="barPercent"></span>
+    </div>
+  </div>
+
+  <div class="examples">
+    <p>Try an example</p>
+    <div class="example-chips">
+      <span class="chip" onclick="setExample(this)">I absolutely love this product!</span>
+      <span class="chip" onclick="setExample(this)">This was a terrible experience.</span>
+      <span class="chip" onclick="setExample(this)">The movie was okay, nothing special.</span>
+      <span class="chip" onclick="setExample(this)">Best purchase I've ever made!</span>
+      <span class="chip" onclick="setExample(this)">I'm really disappointed with the service.</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "http://127.0.0.1:8000/predict";
+
+  function updateCount() {
+    const len = document.getElementById("textInput").value.length;
+    document.getElementById("charCount").textContent = len;
+  }
+
+  function setExample(el) {
+    document.getElementById("textInput").value = el.textContent;
+    updateCount();
+    analyze();
+  }
+
+  async function analyze() {
+    const text = document.getElementById("textInput").value.trim();
+    const btn = document.getElementById("analyzeBtn");
+    const spinner = document.getElementById("spinner");
+    const btnText = document.getElementById("btnText");
+    const errorBox = document.getElementById("errorBox");
+    const resultBox = document.getElementById("resultBox");
+
+    // Validation
+    if (!text) {
+      showError("Please enter some text before analyzing.");
+      return;
+    }
+
+    // Loading state
+    btn.disabled = true;
+    spinner.style.display = "block";
+    btnText.textContent = "Analyzing…";
+    errorBox.style.display = "none";
+    resultBox.style.display = "none";
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      showResult(data);
+
+    } catch (err) {
+      if (err.message.includes("Failed to fetch")) {
+        showError("Cannot connect to the backend. Make sure the FastAPI server is running on http://127.0.0.1:8000");
+      } else {
+        showError(err.message);
+      }
+    } finally {
+      btn.disabled = false;
+      spinner.style.display = "none";
+      btnText.textContent = "✨ Analyze Sentiment";
+    }
+  }
+
+  function showResult(data) {
+    const resultBox = document.getElementById("resultBox");
+    const label = data.label.toUpperCase();
+    const score = data.score;
+    const pct = Math.round(score * 100);
+
+    // Determine sentiment class
+    let cls, emoji, labelText;
+    if (label === "POSITIVE") {
+      cls = "positive"; emoji = "😊"; labelText = "Positive";
+    } else if (label === "NEGATIVE") {
+      cls = "negative"; emoji = "😞"; labelText = "Negative";
+    } else {
+      cls = "neutral"; emoji = "😐"; labelText = "Neutral";
+    }
+
+    resultBox.className = `result-box ${cls}`;
+    document.getElementById("resultEmoji").textContent = emoji;
+    document.getElementById("resultLabel").textContent = labelText;
+    document.getElementById("resultScore").textContent =
+      `Confidence: ${pct}% — The model is ${pct >= 90 ? "very confident" : pct >= 70 ? "fairly confident" : "somewhat uncertain"} about this prediction.`;
+    document.getElementById("barFill").style.width = `${pct}%`;
+    document.getElementById("barPercent").textContent = `${pct}%`;
+
+    resultBox.style.display = "block";
+  }
+
+  function showError(msg) {
+    const errorBox = document.getElementById("errorBox");
+    errorBox.textContent = "⚠️ " + msg;
+    errorBox.style.display = "block";
+  }
+
+  // Allow Enter key (Ctrl+Enter) to submit
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.key === "Enter") analyze();
+  });
+</script>
+
+</body>
+</html>

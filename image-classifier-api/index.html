@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Image Classifier — ResNet-50</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 620px;
+      color: #fff;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+    }
+
+    /* Header */
+    .header { text-align: center; margin-bottom: 2rem; }
+    .header .icon { font-size: 3rem; display: block; margin-bottom: 0.5rem; }
+    .header h1 {
+      font-size: 1.9rem; font-weight: 700;
+      background: linear-gradient(90deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .header p { color: rgba(255,255,255,0.5); font-size: 0.9rem; margin-top: 0.4rem; }
+
+    /* Drop zone */
+    .drop-zone {
+      border: 2px dashed rgba(255,255,255,0.2);
+      border-radius: 16px;
+      padding: 2.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.25s, background 0.25s;
+      margin-bottom: 1.2rem;
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #a78bfa;
+      background: rgba(124,58,237,0.08);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .drop-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .drop-text { color: rgba(255,255,255,0.55); font-size: 0.9rem; }
+    .drop-text span { color: #a78bfa; font-weight: 600; }
+
+    /* Preview */
+    .preview-box {
+      display: none;
+      margin-bottom: 1.2rem;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+    }
+    .preview-box img {
+      width: 100%; max-height: 280px; object-fit: cover; display: block;
+    }
+    .preview-label {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
+      padding: 0.5rem 0.75rem; font-size: 0.78rem; color: rgba(255,255,255,0.7);
+    }
+
+    /* Button */
+    button {
+      width: 100%; padding: 0.9rem; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    button:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Spinner */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite; display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Error */
+    .error-box {
+      margin-top: 1.2rem;
+      background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 12px; padding: 0.9rem 1rem;
+      color: #fca5a5; font-size: 0.88rem; display: none;
+    }
+
+    /* Results */
+    .results { margin-top: 1.5rem; display: none; animation: fadeUp 0.35s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-title {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.4); margin-bottom: 1rem;
+    }
+
+    .prediction-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+    .pred-rank {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: rgba(124,58,237,0.25); border: 1px solid rgba(167,139,250,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700; color: #a78bfa; flex-shrink: 0;
+    }
+    .pred-rank.rank-1 { background: rgba(245,158,11,0.2); border-color: rgba(245,158,11,0.4); color: #fbbf24; }
+
+    .pred-info { flex: 1; }
+    .pred-label {
+      font-size: 0.9rem; font-weight: 600; color: #fff;
+      margin-bottom: 0.3rem; text-transform: capitalize;
+    }
+    .pred-bar-track {
+      background: rgba(255,255,255,0.08); border-radius: 99px; height: 6px; overflow: hidden;
+    }
+    .pred-bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #7c3aed, #60a5fa);
+      transition: width 0.6s ease;
+    }
+    .pred-rank.rank-1 ~ .pred-info .pred-bar-fill {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .pred-score {
+      font-size: 0.82rem; font-weight: 700; color: rgba(255,255,255,0.6);
+      flex-shrink: 0; min-width: 52px; text-align: right;
+    }
+    .pred-score.top { color: #fbbf24; }
+
+    .meta-row {
+      display: flex; gap: 1rem; margin-top: 1.2rem; flex-wrap: wrap;
+    }
+    .meta-pill {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 99px; padding: 0.3rem 0.85rem;
+      font-size: 0.75rem; color: rgba(255,255,255,0.45);
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="header">
+    <span class="icon">🔍</span>
+    <h1>Image Classifier</h1>
+    <p>ResNet-50 · Pre-trained on ImageNet · 1000 classes</p>
+  </div>
+
+  <!-- Drop zone -->
+  <div class="drop-zone" id="dropZone">
+    <input type="file" id="fileInput" accept="image/*" onchange="handleFile(this.files[0])" />
+    <div class="drop-icon">🖼️</div>
+    <p class="drop-text">Drag & drop an image or <span>browse</span></p>
+    <p class="drop-text" style="margin-top:0.3rem; font-size:0.78rem;">JPG, PNG, WEBP supported</p>
+  </div>
+
+  <!-- Image preview -->
+  <div class="preview-box" id="previewBox">
+    <img id="previewImg" src="" alt="Preview" />
+    <div class="preview-label" id="previewLabel"></div>
+  </div>
+
+  <!-- Predict button -->
+  <button id="predictBtn" onclick="predict()" disabled>
+    <div class="spinner" id="spinner"></div>
+    <span id="btnText">🔍 Classify Image</span>
+  </button>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+    <p class="results-title">Top-5 Predictions</p>
+    <div id="predList"></div>
+    <div class="meta-row" id="metaRow"></div>
+  </div>
+
+</div>
+
+<script>
+  const API_URL = "http://127.0.0.1:8000/predict";
+  let selectedFile = null;
+
+  // ── Drag & drop ──────────────────────────────────────────────────────────
+  const dropZone = document.getElementById("dropZone");
+
+  dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("drag-over");
+  });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("drag-over");
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  // ── File selected ────────────────────────────────────────────────────────
+  function handleFile(file) {
+    if (!file || !file.type.startsWith("image/")) {
+      showError("Please select a valid image file.");
+      return;
+    }
+    selectedFile = file;
+
+    // Show preview
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      document.getElementById("previewImg").src = e.target.result;
+      document.getElementById("previewLabel").textContent =
+        `${file.name}  ·  ${(file.size / 1024).toFixed(1)} KB`;
+      document.getElementById("previewBox").style.display = "block";
+    };
+    reader.readAsDataURL(file);
+
+    // Enable button, clear old results
+    document.getElementById("predictBtn").disabled = false;
+    document.getElementById("results").style.display = "none";
+    document.getElementById("errorBox").style.display = "none";
+  }
+
+  // ── Predict ──────────────────────────────────────────────────────────────
+  async function predict() {
+    if (!selectedFile) return;
+
+    const btn     = document.getElementById("predictBtn");
+    const spinner = document.getElementById("spinner");
+    const btnText = document.getElementById("btnText");
+    const errorBox = document.getElementById("errorBox");
+    const results  = document.getElementById("results");
+
+    // Loading state
+    btn.disabled = true;
+    spinner.style.display = "block";
+    btnText.textContent = "Classifying…";
+    errorBox.style.display = "none";
+    results.style.display = "none";
+
+    try {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      const response = await fetch(API_URL, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.detail || `Server error ${response.status}`);
+      }
+
+      const data = await response.json();
+      showResults(data);
+
+    } catch (err) {
+      if (err.message.includes("Failed to fetch")) {
+        showError("Cannot connect to the API. Make sure the FastAPI server is running on http://127.0.0.1:8000");
+      } else {
+        showError(err.message);
+      }
+    } finally {
+      btn.disabled = false;
+      spinner.style.display = "none";
+      btnText.textContent = "🔍 Classify Image";
+    }
+  }
+
+  // ── Render results ───────────────────────────────────────────────────────
+  function showResults(data) {
+    const predList = document.getElementById("predList");
+    const metaRow  = document.getElementById("metaRow");
+    const results  = document.getElementById("results");
+
+    predList.innerHTML = "";
+    data.top_predictions.forEach((p) => {
+      const isTop = p.rank === 1;
+      predList.innerHTML += `
+        <div class="prediction-item">
+          <div class="pred-rank ${isTop ? 'rank-1' : ''}">${p.rank}</div>
+          <div class="pred-info">
+            <div class="pred-label">${p.label.replace(/_/g, ' ')}</div>
+            <div class="pred-bar-track">
+              <div class="pred-bar-fill" style="width: ${Math.min(p.confidence, 100)}%"></div>
+            </div>
+          </div>
+          <div class="pred-score ${isTop ? 'top' : ''}">${p.confidence}%</div>
+        </div>`;
+    });
+
+    metaRow.innerHTML = `
+      <span class="meta-pill">📁 ${data.filename}</span>
+      <span class="meta-pill">📐 ${data.image_size}</span>
+      <span class="meta-pill">🤖 ${data.model}</span>`;
+
+    results.style.display = "block";
+  }
+
+  function showError(msg) {
+    const errorBox = document.getElementById("errorBox");
+    errorBox.textContent = "⚠️ " + msg;
+    errorBox.style.display = "block";
+  }
+</script>
+</body>
+</html>
