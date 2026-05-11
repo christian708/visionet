@@ -1,0 +1,46 @@
+/* ── Main Content Wrapper ── */
+.main {
+  /* Push content below the fixed header (64px tall) */
+  padding-top: 64px;
+
+  /* Full width, no overflow bleed */
+  width: 100%;
+  overflow-x: hidden;
+
+  /* Smooth background base */
+  background: #0f0c29;
+}
+
+/* ── Section anchor offset fix ──
+   Prevents fixed header from covering section headings
+   when navigating via anchor links                     */
+.main > section {
+  scroll-margin-top: 64px;
+}
+
+/* ── Fade-in animation for each section ── */
+.main > section {
+  animation: sectionFadeIn 0.5s ease both;
+}
+
+@keyframes sectionFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Responsive padding adjustment on small screens ── */
+@media (max-width: 600px) {
+  .main {
+    padding-top: 56px;
+  }
+
+  .main > section {
+    scroll-margin-top: 56px;
+  }
+}

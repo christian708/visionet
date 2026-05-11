@@ -1,0 +1,293 @@
+.visual-wrapper {
+  background: linear-gradient(180deg, #1a1040 0%, #0f0c29 100%);
+}
+
+.visual-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.visual-header .section-subtitle {
+  margin: 0 auto;
+}
+
+/* Browser mock */
+.visual-container {
+  max-width: 720px;
+  margin: 0 auto 3rem;
+}
+
+.browser-chrome {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: none;
+  border-radius: 12px 12px 0 0;
+  padding: 0.7rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.browser-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.dot--red    { background: #ef4444; }
+.dot--yellow { background: #f59e0b; }
+.dot--green  { background: #10b981; }
+
+.browser-url {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  padding: 0.25rem 0.75rem;
+  flex: 1;
+  text-align: center;
+}
+
+/* Mock UI */
+.mock-ui {
+  background: linear-gradient(160deg, #0f0c29, #1e1b4b);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  padding: 2rem;
+}
+
+.mock-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  justify-content: center;
+}
+
+.mock-icon { font-size: 2rem; }
+
+.mock-title-bar {
+  width: 140px;
+  height: 14px;
+  background: linear-gradient(90deg, #a78bfa, #60a5fa);
+  border-radius: 4px;
+  margin-bottom: 6px;
+  opacity: 0.8;
+}
+
+.mock-subtitle-bar {
+  width: 100px;
+  height: 9px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+/* Mock drop zone */
+.mock-dropzone {
+  background: rgba(255, 255, 255, 0.04);
+  border: 2px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 1.2rem 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mock-dropzone-icon { font-size: 1.6rem; }
+
+.mock-dropzone-lines { flex: 1; }
+
+.mock-input-line {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+.mock-input-line--medium { width: 65%; }
+.mock-input-line--short  { width: 40%; margin-bottom: 0; }
+
+.mock-button {
+  background: linear-gradient(135deg, #7c3aed, #2563eb);
+  color: #fff;
+  text-align: center;
+  border-radius: 10px;
+  padding: 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 1.1rem;
+}
+
+/* Mock results label */
+.mock-results-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.35);
+  margin-bottom: 0.65rem;
+}
+
+/* Mock prediction rows */
+.mock-pred-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.55rem;
+}
+
+.mock-pred-rank {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(124, 58, 237, 0.2);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #a78bfa;
+  flex-shrink: 0;
+}
+
+.mock-pred-rank.rank-top {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+}
+
+.mock-pred-info { flex: 1; }
+
+.mock-pred-name {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 0.25rem;
+  text-transform: capitalize;
+}
+
+.mock-bar-track {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 99px;
+  height: 5px;
+  overflow: hidden;
+}
+
+.mock-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7c3aed, #60a5fa);
+  border-radius: 99px;
+}
+
+.mock-bar-fill.bar-top {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.mock-pred-score {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.45);
+  min-width: 44px;
+  text-align: right;
+}
+
+.mock-pred-score.score-top { color: #fbbf24; }
+
+.visual-caption {
+  text-align: center;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.35);
+  margin-top: 1rem;
+  font-style: italic;
+}
+
+/* Workflow viz */
+.workflow-viz {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: center;
+}
+
+.workflow-title {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.5rem;
+}
+
+.workflow-flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
+.wf-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wf-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.wf-node span {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: 500;
+}
+
+.wf-node--result .wf-icon {
+  background: rgba(124, 58, 237, 0.2);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+
+.wf-node--result span {
+  color: #a78bfa;
+  font-weight: 700;
+}
+
+.wf-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.5rem;
+  margin-bottom: 1.2rem;
+}
+
+.wf-line {
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(124,58,237,0.4), rgba(37,99,235,0.4));
+  border-radius: 2px;
+}
+
+.wf-connector span {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.25);
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .workflow-flow { flex-direction: column; }
+  .wf-connector { transform: rotate(90deg); }
+}
